@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sinh tồn: Rừng &amp; Nước</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#16341f;color:#fff8e1;font:600 20px system-ui,sans-serif;text-align:center}
+.sp{width:46px;height:46px;border:5px solid #ffd27a55;border-top-color:#ffd27a;border-radius:50%;margin:0 auto 16px;animation:r 1s linear infinite}@keyframes r{to{transform:rotate(1turn)}}
+button{margin-top:14px;font:700 18px system-ui;padding:10px 22px;border-radius:12px;border:0;background:#ffb43c;color:#3a2200}</style></head>
+<body><div id="m"><div class="sp"></div>Đang vào khu rừng…</div>
+<script>
+(function () {
+const EXEC = 'https://script.google.com/macros/s/AKfycbyUqvo2_9SD4ClBIcg5aOaF-mQh-MtKoyr4RU-Q4xIhdR-9K0Iif5A9AOad3M5SZZU7/exec';
+function shim(EXEC) {
+  const api = (fn, args, extra) => fetch(EXEC, { method: 'POST', body: JSON.stringify(Object.assign({ fn: fn, args: args || [] }, extra || {})) })
+    .then(r => r.json()).then(o => { if (!o.ok) throw new Error(o.err || 'Lỗi máy chủ'); return o.v; });
+  const mk = (ok, fail) => new Proxy({}, { get: (t, k) => k === 'withSuccessHandler' ? f => mk(f, fail) : k === 'withFailureHandler' ? f => mk(ok, f)
+    : (...a) => { api(k, a).then(v => ok && ok(v), e => fail && fail(e)); } });
+  window.google = { script: { run: mk() } }; window.__api = api;
+}
+shim(EXEC);
+const P = new URLSearchParams(location.search), d = (P.get('d') || '').trim(), r = (P.get('r') || '').trim();
+const msg = h => document.getElementById('m').innerHTML = h;
+function go(n) {
+  Promise.all([__api('cfg', [], d ? { d: d } : { r: r }), fetch((d ? 'g' : 'l') + '.html?v=1797738961').then(x => { if (!x.ok) throw new Error('Không tải được trang'); return x.text(); })])
+    .then(([cfg, t]) => {
+      const h = t.split('"__CFG__"').join(JSON.stringify(cfg).replace(/</g, '\\u003c'))
+        .replace('<head>', '<head><script>(' + shim.toString() + ')(' + JSON.stringify(EXEC) + ');<\/script>');
+      document.open(); document.write(h); document.close();
+    })
+    .catch(e => { if (n < 2) return setTimeout(() => go(n + 1), 1500); msg('Chưa vào được trò chơi.<br><small>' + String(e.message || e).replace(/</g, '&lt;') + '</small><br><button onclick="location.reload()">Thử lại</button>'); });
+}
+go(0);
+})();
+</script></body></html>
